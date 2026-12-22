@@ -1,91 +1,113 @@
 package com.example.restaurantrms;
+
 import android.content.Intent;
 import android.os.Bundle;
-import android.text.TextUtils;
-import android.widget.*;
+import android.view.View;
+import android.widget.Toast;
+
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.material.textfield.TextInputEditText;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.firestore.FirebaseFirestore;
+import com.example.restaurantrms.core.common.InputValidator;
+import com.example.restaurantrms.databinding.ActivityLoginBinding;
+import com.example.restaurantrms.presentation.auth.AuthViewModel;
+import com.example.restaurantrms.presentation.common.EdgeToEdgeHelper;
+import com.example.restaurantrms.presentation.common.ThemePreferences;
 
+/**
+ * Entry authentication screen with session persistence, validation, and password reset.
+ */
 public class LoginActivity extends AppCompatActivity {
 
-    private TextInputEditText emailInput, passwordInput;
-    private TextView forgotPasswordText, goToRegister;
-    private Button loginButton;
-    private FirebaseAuth mAuth;
-    private FirebaseFirestore db;
+    private ActivityLoginBinding binding;
+    private AuthViewModel viewModel;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        ThemePreferences.applySavedTheme(this);
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_login);
+        binding = ActivityLoginBinding.inflate(getLayoutInflater());
+        setContentView(binding.getRoot());
+        EdgeToEdgeHelper.setup(this, binding.loginRoot);
 
-        // Initialize UI components
-        emailInput = findViewById(R.id.emailField);
-        passwordInput = findViewById(R.id.passwordField);
-        forgotPasswordText = findViewById(R.id.forgotPasswordText);
-        loginButton = findViewById(R.id.loginButton);
-        goToRegister = findViewById(R.id.goToRegister);
+        viewModel = new ViewModelProvider(this).get(AuthViewModel.class);
 
-        // Initialize Firebase
-        mAuth = FirebaseAuth.getInstance();
-        db = FirebaseFirestore.getInstance();
+        if (viewModel.isSignedIn()) {
+            navigateToMain();
+            return;
+        }
 
-        // Login button click listener
-        loginButton.setOnClickListener(v -> {
-            String email = emailInput.getText().toString().trim();
-            String password = passwordInput.getText().toString().trim();
-
-            if (TextUtils.isEmpty(email) || TextUtils.isEmpty(password)) {
-                Toast.makeText(this, "Please fill in all fields", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            mAuth.signInWithEmailAndPassword(email, password)
-                    .addOnSuccessListener(authResult -> {
-                        String uid = mAuth.getCurrentUser().getUid();
-                        db.collection("users").document(uid).get()
-                                .addOnSuccessListener(document -> {
-                                    if (document.exists()) {
-                                        String name = document.getString("fullName");
-                                        String role = document.getString("role");
-
-                                        Toast.makeText(this, "Welcome " + name + " (" + role + ")", Toast.LENGTH_LONG).show();
-                                        startActivity(new Intent(this, MainActivity.class));
-                                        finish();
-                                    } else {
-                                        Toast.makeText(this, "User data not found", Toast.LENGTH_SHORT).show();
-                                    }
-                                });
-                    })
-                    .addOnFailureListener(e ->
-                            Toast.makeText(this, "Login failed: " + e.getMessage(), Toast.LENGTH_SHORT).show()
-                    );
-        });
-
-        // Register navigation
-        goToRegister.setOnClickListener(v -> {
+        binding.loginButton.setOnClickListener(v -> attemptLogin());
+        binding.goToRegister.setOnClickListener(v -> {
             startActivity(new Intent(this, RegisterActivity.class));
             finish();
         });
+        binding.forgotPasswordText.setOnClickListener(v -> sendPasswordReset());
+    }
 
-        // Forgot password functionality
-        forgotPasswordText.setOnClickListener(v -> {
-            String email = emailInput.getText().toString().trim();
+    private void attemptLogin() {
+        binding.emailLayout.setError(null);
+        binding.passwordLayout.setError(null);
 
-            if (TextUtils.isEmpty(email)) {
-                Toast.makeText(this, "Please enter your email address", Toast.LENGTH_SHORT).show();
-                return;
+        String email = binding.emailField.getText() != null ? binding.emailField.getText().toString().trim() : "";
+        String password = binding.passwordField.getText() != null ? binding.passwordField.getText().toString() : "";
+
+        if (!InputValidator.isValidEmail(email)) {
+            binding.emailLayout.setError("Enter a valid email address");
+            return;
+        }
+        if (!InputValidator.isNotBlank(password)) {
+            binding.passwordLayout.setError("Enter your password");
+            return;
+        }
+
+        viewModel.login(email, password).observe(this, result -> {
+            switch (result.getStatus()) {
+                case LOADING:
+                    setLoading(true);
+                    break;
+                case SUCCESS:
+                    setLoading(false);
+                    if (result.getData() != null) {
+                        Toast.makeText(this, "Welcome back, " + result.getData().getFullName(), Toast.LENGTH_SHORT).show();
+                    }
+                    navigateToMain();
+                    break;
+                case ERROR:
+                    setLoading(false);
+                    Toast.makeText(this, result.getErrorMessage(), Toast.LENGTH_LONG).show();
+                    break;
             }
-
-            mAuth.sendPasswordResetEmail(email)
-                    .addOnSuccessListener(unused ->
-                            Toast.makeText(this, "Password reset email sent to " + email, Toast.LENGTH_LONG).show()
-                    )
-                    .addOnFailureListener(e ->
-                            Toast.makeText(this, "Failed to send reset email: " + e.getMessage(), Toast.LENGTH_SHORT).show()
-                    );
         });
+    }
+
+    private void sendPasswordReset() {
+        String email = binding.emailField.getText() != null ? binding.emailField.getText().toString().trim() : "";
+        if (!InputValidator.isValidEmail(email)) {
+            binding.emailLayout.setError("Enter your account email first");
+            return;
+        }
+        binding.emailLayout.setError(null);
+        viewModel.sendPasswordReset(email).observe(this, result -> {
+            if (result.isLoading()) {
+                setLoading(true);
+            } else if (result.isSuccess()) {
+                setLoading(false);
+                Toast.makeText(this, "Password reset email sent to " + email, Toast.LENGTH_LONG).show();
+            } else if (result.isError()) {
+                setLoading(false);
+                Toast.makeText(this, result.getErrorMessage(), Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void setLoading(boolean loading) {
+        binding.loginProgress.setVisibility(loading ? View.VISIBLE : View.GONE);
+        binding.loginButton.setEnabled(!loading);
+    }
+
+    private void navigateToMain() {
+        startActivity(new Intent(this, MainActivity.class));
+        finish();
     }
 }

@@ -1,11 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primary">#8B0000</color> <!-- Deep Red -->
-    <color name="accent">#FFCC00</color> <!-- Gold/Yellow -->
-    <color name="background">#0D0C0C</color> <!-- Light Cream -->
-    <color name="textPrimary">#333333</color> <!-- Dark Gray -->
-    <color name="errorRed">#D32F2F</color> <!-- Alert/Error -->
+    <!-- Brand -->
+    <color name="primary">#9B1C1C</color>
+    <color name="primaryDark">#7F1D1D</color>
+    <color name="primaryContainer">#FEE2E2</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="onPrimaryContainer">#7F1D1D</color>
+
+    <color name="accent">#B45309</color>
+    <color name="secondaryContainer">#FEF3C7</color>
+    <color name="onSecondaryContainer">#78350F</color>
+
+    <!-- Surfaces -->
+    <color name="background">#F8F9FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="surfaceVariant">#F1F3F5</color>
+    <color name="divider">#E5E7EB</color>
+
+    <!-- Typography -->
+    <color name="textPrimary">#111827</color>
+    <color name="textSecondary">#6B7280</color>
+    <color name="textHint">#9CA3AF</color>
+
+    <!-- Semantic Status -->
+    <color name="statusSuccess">#15803D</color>
+    <color name="statusSuccessBg">#DCFCE7</color>
+    <color name="statusWarning">#B45309</color>
+    <color name="statusWarningBg">#FEF3C7</color>
+    <color name="statusInfo">#1D4ED8</color>
+    <color name="statusInfoBg">#DBEAFE</color>
+    <color name="statusError">#B91C1C</color>
+    <color name="statusErrorBg">#FEE2E2</color>
+    <color name="statusNeutral">#4B5563</color>
+    <color name="statusNeutralBg">#F3F4F6</color>
+
+    <!-- Legacy aliases -->
+    <color name="errorRed">#B91C1C</color>
+    <color name="error">#B91C1C</color>
     <color name="white">#FFFFFF</color>
-    <color name="error" />
-    <color name="black" />
-    <color name="divider" />
+    <color name="black">#000000</color>
 </resources>

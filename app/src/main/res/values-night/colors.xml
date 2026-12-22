@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#EF4444</color>
+    <color name="primaryDark">#DC2626</color>
+    <color name="primaryContainer">#450A0A</color>
+    <color name="onPrimary">#FFFFFF</color>
+    <color name="onPrimaryContainer">#FECACA</color>
+
+    <color name="accent">#F59E0B</color>
+    <color name="secondaryContainer">#451A03</color>
+    <color name="onSecondaryContainer">#FDE68A</color>
+
+    <color name="background">#0F172A</color>
+    <color name="surface">#1E293B</color>
+    <color name="surfaceVariant">#334155</color>
+    <color name="divider">#334155</color>
+
+    <color name="textPrimary">#F8FAFC</color>
+    <color name="textSecondary">#94A3B8</color>
+    <color name="textHint">#64748B</color>
+
+    <color name="statusSuccess">#4ADE80</color>
+    <color name="statusSuccessBg">#14532D</color>
+    <color name="statusWarning">#FBBF24</color>
+    <color name="statusWarningBg">#451A03</color>
+    <color name="statusInfo">#60A5FA</color>
+    <color name="statusInfoBg">#1E3A8A</color>
+    <color name="statusError">#F87171</color>
+    <color name="statusErrorBg">#450A0A</color>
+    <color name="statusNeutral">#CBD5E1</color>
+    <color name="statusNeutralBg">#334155</color>
+
+    <color name="errorRed">#F87171</color>
+    <color name="error">#F87171</color>
+    <color name="white">#FFFFFF</color>
+    <color name="black">#000000</color>
+</resources>
